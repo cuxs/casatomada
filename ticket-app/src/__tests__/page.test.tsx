@@ -242,7 +242,7 @@ describe("getEventConfig", () => {
   it("returns the default alias and phone", () => {
     const config = getEventConfig();
     expect(config.alias).toBe("arte.y.resistencia");
-    expect(config.phone).toBe("+5492615888052");
+    expect(config.phone).toBe("+5492613827157");
     expect(config.soldOut).toBe(false);
   });
 

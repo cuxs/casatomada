@@ -6,7 +6,7 @@ export type EventConfig = {
 
 const DEFAULT_EVENT_CONFIG: EventConfig = {
   alias: "arte.y.resistencia",
-  phone: "+5492615888052",
+  phone: "+5492613827157",
   soldOut: false,
 };
 
