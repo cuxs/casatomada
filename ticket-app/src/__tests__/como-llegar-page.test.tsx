@@ -1,56 +1,29 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import ComoLlegarPage from "../app/como-llegar/page";
 
+const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue({ ok: true, json: async () => [] }),
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.clearAllMocks();
 });
 
 describe("ComoLlegarPage", () => {
-  it("shows the venue address with a Google Maps icon button", () => {
+  it("explains the address is shared after the comprobante is sent", () => {
     render(<ComoLlegarPage />);
 
     expect(
-      screen.getByText("Miguel Azcuénaga 183, M5513 Godoy Cruz, Mendoza"),
+      screen.getByText(/La dirección de este rizoma=n-3 se comparte/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Ver en Google Maps" }),
-    ).toHaveAttribute("href", "https://maps.app.goo.gl/vHtkdR1bvJE78CDz7");
   });
 
-  it("lists every bus line that gets to the venue", () => {
+  it("goes back to the home page", () => {
     render(<ComoLlegarPage />);
 
-    for (const line of ["466", "462", "463", "812", "813", "920", "945"]) {
-      expect(screen.getByText(line)).toBeInTheDocument();
-    }
-  });
+    fireEvent.click(screen.getByRole("button", { name: /volver al inicio/ }));
 
-  it("links to the whatsapp group", () => {
-    render(<ComoLlegarPage />);
-
-    expect(screen.getByRole("link", { name: "grupo" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("chat.whatsapp.com"),
-    );
-  });
-
-  it("shows the empty carpool board once posts load", async () => {
-    render(<ComoLlegarPage />);
-
-    expect(
-      await screen.findByText(/Todavía no hay publicaciones/),
-    ).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledWith("/api/ride-posts");
+    expect(mockPush).toHaveBeenCalledWith("/");
   });
 });

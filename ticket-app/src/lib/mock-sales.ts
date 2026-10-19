@@ -59,7 +59,7 @@ const LAST_NAMES = [
   "Vega",
 ];
 
-const PRICES = [10000, 13000, 15000];
+const PRICES = [5000, 8000];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

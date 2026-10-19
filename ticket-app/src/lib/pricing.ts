@@ -13,24 +13,18 @@ export interface PriceTier {
 }
 
 export const PRICE_TIERS: PriceTier[] = [
-  { label: "pajarito tempranero", price: 10000, from: null },
-  // 00:00 Buenos Aires, Sep 28
+  { label: "cineclub + rizoma", price: 5000, from: null },
+  // 00:00 Buenos Aires, Oct 25
   {
-    label: "primera tanda",
-    price: 13000,
-    from: new Date("2026-09-28T03:00:00Z"),
-  },
-  // 00:00 Buenos Aires, Oct 1
-  {
-    label: "segunda tanda",
-    price: 15000,
-    from: new Date("2026-10-01T03:00:00Z"),
+    label: "cineclub + rizoma",
+    price: 8000,
+    from: new Date("2026-10-25T03:00:00Z"),
   },
 ];
 
-// Online sale closes when the doors open: 21:00 Buenos Aires, Oct 2.
+// Online sale closes when the doors open: 21:00 Buenos Aires, Oct 31.
 // From then on the landing only points to the taquilla.
-export const SALE_CUTOFF = new Date("2026-10-03T00:00:00Z");
+export const SALE_CUTOFF = new Date("2026-11-01T00:00:00Z");
 
 export interface PriceInfo {
   currentTierIndex: number;

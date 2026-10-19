@@ -70,7 +70,7 @@ export default function EntradasSection({
         <div
           className="absolute inset-0 bg-cover bg-center brightness-50"
           style={{
-            backgroundImage: "url('/comprar-entradas/ct-kiki-bg.webp')",
+            backgroundImage: "url('/comprar-entradas/rizoma-n3.webp')",
           }}
         />
 
@@ -81,7 +81,7 @@ export default function EntradasSection({
           className="relative z-[1] mb-7 block cursor-zoom-in border-0 bg-transparent p-0"
         >
           <Image
-            src="/comprar-entradas/ct-kiki.webp"
+            src="/comprar-entradas/rizoma-n3.webp"
             alt="evento"
             width={760}
             height={950}
@@ -114,7 +114,7 @@ export default function EntradasSection({
           <div
             className="absolute inset-0 bg-cover bg-center"
             style={{
-              backgroundImage: "url('/comprar-entradas/ct-kiki.webp')",
+              backgroundImage: "url('/comprar-entradas/rizoma-n3.webp')",
             }}
           />
           <div className="absolute inset-0 bg-black/[0.62]" />
@@ -223,7 +223,7 @@ export default function EntradasSection({
               contentClass="!w-full !h-full !flex !items-center !justify-center"
             >
               <Image
-                src="/comprar-entradas/ct-kiki.webp"
+                src="/comprar-entradas/rizoma-n3.webp"
                 alt="evento"
                 width={1080}
                 height={1350}
@@ -241,7 +241,7 @@ export default function EntradasSection({
               className="!absolute bottom-6 right-6 z-10 overflow-hidden rounded-md border border-white/25 bg-black/60"
             >
               <Image
-                src="/comprar-entradas/ct-kiki.webp"
+                src="/comprar-entradas/rizoma-n3.webp"
                 alt=""
                 aria-hidden="true"
                 width={1080}
@@ -314,7 +314,7 @@ function PriceDisplay({
     <div className="flex flex-col">
       {pastTiers.map((tier) => (
         <p
-          key={tier.label}
+          key={tier.price}
           className="font-epilogue font-medium text-[clamp(18px,5vw,26px)] tracking-[-0.05em] text-white/40 line-through m-0 leading-[1.8] text-center"
         >
           {tier.label} ${tier.price.toLocaleString("es-AR")}
@@ -362,7 +362,7 @@ function PriceDisplay({
 
       {futureTiers.map((tier) => (
         <p
-          key={tier.label}
+          key={tier.price}
           className="font-epilogue font-medium text-[clamp(18px,5vw,26px)] tracking-[-0.05em] text-white/40 m-0 leading-[1.8] text-center"
         >
           {tier.label} ${tier.price.toLocaleString("es-AR")}

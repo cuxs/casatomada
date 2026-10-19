@@ -200,7 +200,7 @@ export default function HomePageClient({
                 fontStyle: fontVariant.italic ? "italic" : "normal",
               }}
             >
-              CT + KIKI
+              rizoma=n-3
             </button>
 
             <Link

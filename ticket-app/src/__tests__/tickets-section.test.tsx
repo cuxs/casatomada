@@ -45,8 +45,8 @@ describe("EntradasSection price tiers", () => {
     renderEntradas({
       priceInfo: {
         currentTierIndex: 0,
-        currentPrice: 10000,
-        currentLabel: "pajarito tempranero",
+        currentPrice: 5000,
+        currentLabel: "cineclub + rizoma",
         nextPrice: null,
         changeAt: null,
       },
@@ -54,10 +54,9 @@ describe("EntradasSection price tiers", () => {
 
     expect(document.querySelectorAll("p.line-through")).toHaveLength(0);
     expect(
-      screen.getByRole("button", { name: /pajarito tempranero \$10\.000/ }),
+      screen.getByRole("button", { name: /cineclub \+ rizoma \$5\.000/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/primera tanda \$13\.000/)).toBeInTheDocument();
-    expect(screen.getByText(/segunda tanda \$15\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toBeInTheDocument();
     expect(screen.queryByText(/sube a/)).not.toBeInTheDocument();
     expect(screen.getByText(eventConfig.alias)).toBeInTheDocument();
   });
@@ -66,8 +65,8 @@ describe("EntradasSection price tiers", () => {
     renderEntradas({
       priceInfo: {
         currentTierIndex: 0,
-        currentPrice: 10000,
-        currentLabel: "pajarito tempranero",
+        currentPrice: 5000,
+        currentLabel: "cineclub + rizoma",
         nextPrice: null,
         changeAt: null,
       },
@@ -83,71 +82,46 @@ describe("EntradasSection price tiers", () => {
     renderEntradas({
       priceInfo: {
         currentTierIndex: 0,
-        currentPrice: 10000,
-        currentLabel: "pajarito tempranero",
-        nextPrice: 13000,
-        changeAt: new Date("2026-09-20T03:00:00Z"),
+        currentPrice: 5000,
+        currentLabel: "cineclub + rizoma",
+        nextPrice: 8000,
+        changeAt: new Date("2026-10-25T03:00:00Z"),
       },
       countdown: { days: 5, hours: 3, minutes: 2, seconds: 1 },
     });
 
-    expect(screen.getByText(/sube a \$13\.000 en:/)).toBeInTheDocument();
+    expect(screen.getByText(/sube a \$8\.000 en:/)).toBeInTheDocument();
     expect(screen.getByText("05")).toBeInTheDocument();
     expect(screen.getByText("03")).toBeInTheDocument();
   });
 
-  it("strikes through past tiers when the second tier is active", () => {
+  it("strikes through the first tier when the last tier is active", () => {
     renderEntradas({
       priceInfo: {
         currentTierIndex: 1,
-        currentPrice: 13000,
-        currentLabel: "primera tanda",
+        currentPrice: 8000,
+        currentLabel: "cineclub + rizoma",
         nextPrice: null,
         changeAt: null,
       },
     });
 
-    expect(screen.getByText(/pajarito tempranero \$10\.000/)).toHaveClass(
+    expect(screen.getByText(/cineclub \+ rizoma \$5\.000/)).toHaveClass(
       "line-through",
     );
     expect(
-      screen.getByRole("button", { name: /primera tanda \$13\.000/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/segunda tanda \$15\.000/)).not.toHaveClass(
-      "line-through",
-    );
-  });
-
-  it("strikes through all past tiers when the last tier is active", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 2,
-        currentPrice: 15000,
-        currentLabel: "segunda tanda",
-        nextPrice: null,
-        changeAt: null,
-      },
-    });
-
-    expect(screen.getByText(/pajarito tempranero \$10\.000/)).toHaveClass(
-      "line-through",
-    );
-    expect(screen.getByText(/primera tanda \$13\.000/)).toHaveClass(
-      "line-through",
-    );
-    expect(
-      screen.getByRole("button", { name: /segunda tanda \$15\.000/ }),
+      screen.getByRole("button", { name: /cineclub \+ rizoma \$8\.000/ }),
     ).toBeInTheDocument();
   });
 
   it("counts down to the end of the preventa on the last tier", () => {
     renderEntradas({
       priceInfo: {
-        currentTierIndex: 2,
-        currentPrice: 15000,
-        currentLabel: "segunda tanda",
+        currentTierIndex: 1,
+        currentPrice: 8000,
+        currentLabel: "cineclub + rizoma",
         nextPrice: null,
-        changeAt: new Date("2026-10-03T00:00:00Z"),
+        changeAt: new Date("2026-11-01T00:00:00Z"),
       },
       countdown: { days: 1, hours: 2, minutes: 3, seconds: 4 },
     });
@@ -159,11 +133,11 @@ describe("EntradasSection price tiers", () => {
   it("shows taquilla and hides payment instructions once the sale is closed", () => {
     renderEntradas({
       priceInfo: {
-        currentTierIndex: 2,
-        currentPrice: 15000,
-        currentLabel: "segunda tanda",
+        currentTierIndex: 1,
+        currentPrice: 8000,
+        currentLabel: "cineclub + rizoma",
         nextPrice: null,
-        changeAt: new Date("2026-10-03T00:00:00Z"),
+        changeAt: new Date("2026-11-01T00:00:00Z"),
       },
       saleClosed: true,
     });
@@ -171,7 +145,7 @@ describe("EntradasSection price tiers", () => {
     expect(
       screen.getByRole("button", { name: /^taquilla$/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/segunda tanda \$15\.000/)).toHaveClass(
+    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toHaveClass(
       "line-through",
     );
     expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();
