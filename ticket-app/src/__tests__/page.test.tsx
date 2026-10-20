@@ -132,17 +132,19 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the current price when not sold out", async () => {
+  it("shows every price option when not sold out", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
     fireEvent.click(screen.getByText("rizoma=n-3"));
 
-    expect(
-      await screen.findByRole("button", {
-        name: /cineclub \+ rizoma \$5\.000/,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toBeInTheDocument();
+    for (const name of [
+      /^cineclub \$5\.000$/,
+      /^rizoma \$8\.000$/,
+      /^cineclub \+ rizoma \$10\.000$/,
+    ]) {
+      expect(await screen.findByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText("la preventa termina en:")).toBeInTheDocument();
     expect(screen.queryByText("sold out")).not.toBeInTheDocument();
   });
 
@@ -165,7 +167,7 @@ describe("HomePage after the sale cutoff", () => {
     vi.setSystemTime(new Date("2026-11-01T01:00:00Z"));
   });
 
-  it("strikes through every tier and shows the taquilla button", async () => {
+  it("strikes through every option and shows the taquilla button", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
     fireEvent.click(screen.getByText("rizoma=n-3"));
@@ -173,7 +175,7 @@ describe("HomePage after the sale cutoff", () => {
     expect(
       await screen.findByRole("button", { name: /^taquilla$/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toHaveClass(
+    expect(screen.getByText("cineclub + rizoma $10.000")).toHaveClass(
       "line-through",
     );
     expect(screen.queryByText(/la preventa termina/)).not.toBeInTheDocument();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { EventConfig } from "@/config";
-import { getPriceInfo, SALE_CUTOFF } from "@/lib/pricing";
+import { SALE_CUTOFF } from "@/lib/pricing";
 import ManifiestaSection from "./sections/manifesta-section";
 import RizomaSection from "./sections/rizoma-section";
 import EntradasSection from "./sections/tickets-section";
@@ -106,10 +106,9 @@ export default function HomePageClient({
   }
 
   const saleClosed = now ? now >= SALE_CUTOFF : false;
-  const priceInfo = now ? getPriceInfo(now) : null;
   const countdown =
-    now && !saleClosed && priceInfo?.changeAt
-      ? formatCountdown(priceInfo.changeAt.getTime() - now.getTime())
+    now && !saleClosed
+      ? formatCountdown(SALE_CUTOFF.getTime() - now.getTime())
       : null;
 
   function copyAlias() {
@@ -245,7 +244,6 @@ export default function HomePageClient({
       >
         <EntradasSection
           eventConfig={eventConfig}
-          priceInfo={priceInfo}
           countdown={countdown}
           saleClosed={saleClosed}
           aliasCopied={aliasCopied}

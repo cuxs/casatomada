@@ -3,75 +3,32 @@
 // OG metadata and every admin form / API route that accepts a price
 // derive from here so they can't drift out of sync.
 
-export interface PriceTier {
+export interface PriceOption {
   label: string;
   price: number;
-  // When this tier becomes the active price. `null` means the tier is
-  // announced but not scheduled yet, so it never activates on its own.
-  // The first tier is always available from the start of the sale.
-  from: Date | null;
 }
 
-export const PRICE_TIERS: PriceTier[] = [
-  { label: "cineclub + rizoma", price: 5000, from: null },
-  // 00:00 Buenos Aires, Oct 25
-  {
-    label: "cineclub + rizoma",
-    price: 8000,
-    from: new Date("2026-10-25T03:00:00Z"),
-  },
+// Every option is on sale at the same time, until SALE_CUTOFF.
+export const PRICE_OPTIONS: PriceOption[] = [
+  { label: "cineclub", price: 5000 },
+  { label: "rizoma", price: 8000 },
+  { label: "cineclub + rizoma", price: 10000 },
 ];
 
 // Online sale closes when the doors open: 21:00 Buenos Aires, Oct 31.
 // From then on the landing only points to the taquilla.
 export const SALE_CUTOFF = new Date("2026-11-01T00:00:00Z");
 
-export interface PriceInfo {
-  currentTierIndex: number;
-  currentPrice: number;
-  currentLabel: string;
-  nextPrice: number | null;
-  // When the current tier ends: the next tier's start, or SALE_CUTOFF for
-  // the last tier (nextPrice is null in that case).
-  changeAt: Date | null;
-}
-
-export function getCurrentTierIndex(now: Date): number {
-  let index = 0;
-  for (let i = 1; i < PRICE_TIERS.length; i++) {
-    const from = PRICE_TIERS[i].from;
-    if (from && now >= from) index = i;
-  }
-  return index;
-}
-
-export function getPriceInfo(now: Date): PriceInfo {
-  const currentTierIndex = getCurrentTierIndex(now);
-  const current = PRICE_TIERS[currentTierIndex];
-  const next = PRICE_TIERS[currentTierIndex + 1];
-  return {
-    currentTierIndex,
-    currentPrice: current.price,
-    currentLabel: current.label,
-    nextPrice: next?.from ? next.price : null,
-    changeAt: next ? next.from : SALE_CUTOFF,
-  };
-}
-
 // Prices only available from the admin (special discounts, etc.). They
 // are accepted by the sales forms and API but never shown on the landing
-// page, so they don't belong in PRICE_TIERS.
+// page, so they don't belong in PRICE_OPTIONS.
 export const ADMIN_ONLY_PRICES = [6500];
 
 export const VALID_PRICES = [
   0,
   ...ADMIN_ONLY_PRICES,
-  ...PRICE_TIERS.map((t) => t.price),
+  ...PRICE_OPTIONS.map((o) => o.price),
 ];
 
-export const DEFAULT_PRICE = PRICE_TIERS[0].price;
-
-// Price to preselect in admin forms: whatever the public is paying now.
-export function getCurrentPrice(now: Date = new Date()): number {
-  return getPriceInfo(now).currentPrice;
-}
+// Price to preselect in admin forms.
+export const DEFAULT_PRICE = PRICE_OPTIONS[0].price;

@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { ADMIN_ONLY_PRICES, getCurrentPrice } from "@/lib/pricing";
+import { ADMIN_ONLY_PRICES, DEFAULT_PRICE } from "@/lib/pricing";
 import { copyTicketCard } from "@/lib/ticket-image";
 import RegisterSalePage from "../app/admin/register-sale/page";
 
@@ -16,11 +16,6 @@ const mockCopyTicketCard = vi.mocked(copyTicketCard);
 
 const mockFetch = vi.fn();
 global.fetch = mockFetch;
-
-// Same default the component preselects.
-function getCurrentDefaultPrice(): number {
-  return getCurrentPrice();
-}
 
 describe("RegisterSalePage", () => {
   beforeEach(() => {
@@ -81,7 +76,7 @@ describe("RegisterSalePage", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         buyerName: "Pedro Gómez",
-        price: getCurrentDefaultPrice(),
+        price: DEFAULT_PRICE,
         ticketCount: 1,
         distinctQrs: false,
         eventId: null,

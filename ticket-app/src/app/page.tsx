@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { getEventConfig } from "@/config";
-import { getPriceInfo, SALE_CUTOFF } from "@/lib/pricing";
+import { PRICE_OPTIONS, SALE_CUTOFF } from "@/lib/pricing";
 import HomePageClient from "./home-page-client";
 
-function getCurrentTierDescription(): string {
-  const now = new Date();
-  if (now < SALE_CUTOFF) {
-    const { currentLabel, currentPrice } = getPriceInfo(now);
-    const label = currentLabel.charAt(0).toUpperCase() + currentLabel.slice(1);
-    return `${label} $${currentPrice.toLocaleString("es-AR")} — Conseguí tu entrada`;
+function getPricesDescription(): string {
+  if (new Date() < SALE_CUTOFF) {
+    const prices = PRICE_OPTIONS.map(
+      (o) => `${o.label} $${o.price.toLocaleString("es-AR")}`,
+    ).join(" · ");
+    return `${prices.charAt(0).toUpperCase()}${prices.slice(1)} — Conseguí tu entrada`;
   }
   return "Casa Tomada";
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const description = getCurrentTierDescription();
+  const description = getPricesDescription();
   return {
     title: "Casa Tomada — Entradas",
     description,

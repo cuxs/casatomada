@@ -10,7 +10,7 @@ import {
   useControls,
 } from "react-zoom-pan-pinch";
 import type { EventConfig } from "@/config";
-import { PRICE_TIERS, type PriceInfo } from "@/lib/pricing";
+import { PRICE_OPTIONS } from "@/lib/pricing";
 import SectionHeader from "./section-header";
 
 interface Countdown {
@@ -22,7 +22,6 @@ interface Countdown {
 
 interface EntradasSectionProps {
   eventConfig: EventConfig;
-  priceInfo: PriceInfo | null;
   countdown: Countdown | null;
   saleClosed: boolean;
   aliasCopied: boolean;
@@ -34,7 +33,6 @@ interface EntradasSectionProps {
 
 export default function EntradasSection({
   eventConfig,
-  priceInfo,
   countdown,
   saleClosed,
   aliasCopied,
@@ -43,7 +41,7 @@ export default function EntradasSection({
   onCopyPhone,
   onBack,
 }: EntradasSectionProps) {
-  const currentPrice = priceInfo?.currentPrice ?? PRICE_TIERS[0].price;
+  const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const paymentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [flyerOpen, setFlyerOpen] = useState(false);
@@ -57,7 +55,8 @@ export default function EntradasSection({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [flyerOpen]);
 
-  function scrollToPayment() {
+  function selectPrice(price: number) {
+    setSelectedPrice(price);
     paymentRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -94,12 +93,10 @@ export default function EntradasSection({
             <SoldOutDisplay />
           ) : (
             <PriceDisplay
-              priceInfo={priceInfo}
               countdown={countdown}
               saleClosed={saleClosed}
-              onBuyNow={
-                saleClosed ? () => router.push("/como-llegar") : scrollToPayment
-              }
+              onSelect={selectPrice}
+              onTaquilla={() => router.push("/como-llegar")}
             />
           )}
         </div>
@@ -122,9 +119,13 @@ export default function EntradasSection({
           <div className="relative z-[1] w-full max-w-[500px] mx-auto">
             <p className="font-epilogue font-bold text-[clamp(18px,4vw,30px)] tracking-[-0.01em] text-white/90 mb-2 leading-[1.2]">
               1. Enviá{" "}
-              <span className="text-white font-black">
-                ${currentPrice.toLocaleString("es-AR")}
-              </span>{" "}
+              {selectedPrice !== null ? (
+                <span className="text-white font-black">
+                  ${selectedPrice.toLocaleString("es-AR")}
+                </span>
+              ) : (
+                "el valor de tu entrada"
+              )}{" "}
               a este alias
             </p>
 
@@ -290,84 +291,82 @@ function FlyerZoomControls() {
 }
 
 function PriceDisplay({
-  priceInfo,
   countdown,
   saleClosed,
-  onBuyNow,
+  onSelect,
+  onTaquilla,
 }: {
-  priceInfo: PriceInfo | null;
   countdown: Countdown | null;
   saleClosed: boolean;
-  onBuyNow: () => void;
+  onSelect: (price: number) => void;
+  onTaquilla: () => void;
 }) {
-  if (!priceInfo) return null;
+  // Once online sales close every option is struck through and only the
+  // taquilla is left.
+  if (saleClosed) {
+    return (
+      <div className="flex flex-col">
+        {PRICE_OPTIONS.map((option) => (
+          <p
+            key={option.price}
+            className="font-epilogue font-medium text-[clamp(18px,5vw,26px)] tracking-[-0.05em] text-white/40 line-through m-0 leading-[1.8] text-center"
+          >
+            {option.label} ${option.price.toLocaleString("es-AR")}
+          </p>
+        ))}
 
-  // Once online sales close every tier is past and only the taquilla is left.
-  const activeIndex = saleClosed
-    ? PRICE_TIERS.length
-    : priceInfo.currentTierIndex;
-  const pastTiers = PRICE_TIERS.slice(0, activeIndex);
-  const activeTier = PRICE_TIERS[activeIndex];
-  const futureTiers = PRICE_TIERS.slice(activeIndex + 1);
+        <button
+          type="button"
+          onClick={onTaquilla}
+          className="entradas-glow bg-[rgba(8,8,8,0.88)] border-2 border-white/[0.28] rounded-[18px] px-6 py-4 text-center backdrop-blur-sm mt-3 mb-5 cursor-pointer w-full"
+        >
+          <p className="font-epilogue font-bold text-[clamp(24px,7vw,38px)] tracking-[-0.05em] text-white leading-none m-0">
+            taquilla
+          </p>
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col">
-      {pastTiers.map((tier) => (
-        <p
-          key={tier.price}
-          className="font-epilogue font-medium text-[clamp(18px,5vw,26px)] tracking-[-0.05em] text-white/40 line-through m-0 leading-[1.8] text-center"
+    <div className="flex flex-col gap-3">
+      {PRICE_OPTIONS.map((option) => (
+        <button
+          key={option.price}
+          type="button"
+          onClick={() => onSelect(option.price)}
+          className="entradas-glow bg-[rgba(8,8,8,0.88)] border-2 border-white/[0.28] rounded-[18px] px-6 py-3.5 text-center backdrop-blur-sm cursor-pointer w-full"
         >
-          {tier.label} ${tier.price.toLocaleString("es-AR")}
-        </p>
+          <p className="font-epilogue font-bold text-[clamp(22px,6vw,32px)] tracking-[-0.05em] text-white leading-none m-0">
+            {option.label} ${option.price.toLocaleString("es-AR")}
+          </p>
+        </button>
       ))}
 
-      <button
-        type="button"
-        onClick={onBuyNow}
-        className="entradas-glow bg-[rgba(8,8,8,0.88)] border-2 border-white/[0.28] rounded-[18px] px-6 py-4 text-center backdrop-blur-sm mb-5 cursor-pointer w-full"
-      >
-        <p className="font-epilogue font-bold text-[clamp(24px,7vw,38px)] tracking-[-0.05em] text-white leading-none m-0">
-          {activeTier
-            ? `${activeTier.label} $${activeTier.price.toLocaleString("es-AR")}`
-            : "taquilla"}
-        </p>
-
-        {countdown && activeTier && (
-          <div className="mt-2.5">
-            <p className="font-epilogue text-xs text-white/45 m-0 mb-1.5 tracking-[-0.01em]">
-              {priceInfo.nextPrice !== null
-                ? `sube a $${priceInfo.nextPrice.toLocaleString("es-AR")} en:`
-                : "la preventa termina en:"}
-            </p>
-            <div className="flex justify-center gap-3.5">
-              {[
-                { v: countdown.days, l: "días" },
-                { v: countdown.hours, l: "hs" },
-                { v: countdown.minutes, l: "min" },
-                { v: countdown.seconds, l: "seg" },
-              ].map(({ v, l }) => (
-                <div key={l} className="flex flex-col items-center">
-                  <span className="font-epilogue font-bold text-xl text-white tabular-nums min-w-7 text-center">
-                    {String(v).padStart(2, "0")}
-                  </span>
-                  <span className="font-epilogue text-[10px] text-white/35">
-                    {l}
-                  </span>
-                </div>
-              ))}
-            </div>
+      {countdown && (
+        <div className="mt-1 mb-2 text-center">
+          <p className="font-epilogue text-xs text-white/45 m-0 mb-1.5 tracking-[-0.01em]">
+            la preventa termina en:
+          </p>
+          <div className="flex justify-center gap-3.5">
+            {[
+              { v: countdown.days, l: "días" },
+              { v: countdown.hours, l: "hs" },
+              { v: countdown.minutes, l: "min" },
+              { v: countdown.seconds, l: "seg" },
+            ].map(({ v, l }) => (
+              <div key={l} className="flex flex-col items-center">
+                <span className="font-epilogue font-bold text-xl text-white tabular-nums min-w-7 text-center">
+                  {String(v).padStart(2, "0")}
+                </span>
+                <span className="font-epilogue text-[10px] text-white/35">
+                  {l}
+                </span>
+              </div>
+            ))}
           </div>
-        )}
-      </button>
-
-      {futureTiers.map((tier) => (
-        <p
-          key={tier.price}
-          className="font-epilogue font-medium text-[clamp(18px,5vw,26px)] tracking-[-0.05em] text-white/40 m-0 leading-[1.8] text-center"
-        >
-          {tier.label} ${tier.price.toLocaleString("es-AR")}
-        </p>
-      ))}
+        </div>
+      )}
     </div>
   );
 }

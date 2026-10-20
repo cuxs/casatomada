@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { getEventConfig } from "@/config";
-import { ADMIN_ONLY_PRICES, type PriceInfo } from "@/lib/pricing";
+import { ADMIN_ONLY_PRICES } from "@/lib/pricing";
 import EntradasSection from "../app/sections/tickets-section";
 
 vi.mock("next/navigation", () => ({
@@ -12,11 +12,9 @@ const eventConfig = getEventConfig();
 const noop = vi.fn();
 
 function renderEntradas({
-  priceInfo,
   countdown = null,
   saleClosed = false,
 }: {
-  priceInfo: PriceInfo | null;
   countdown?: {
     days: number;
     hours: number;
@@ -28,7 +26,6 @@ function renderEntradas({
   render(
     <EntradasSection
       eventConfig={eventConfig}
-      priceInfo={priceInfo}
       countdown={countdown}
       saleClosed={saleClosed}
       aliasCopied={false}
@@ -40,37 +37,23 @@ function renderEntradas({
   );
 }
 
-describe("EntradasSection price tiers", () => {
-  it("shows the first tier active with upcoming tiers listed below", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 0,
-        currentPrice: 5000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: null,
-        changeAt: null,
-      },
-    });
+describe("EntradasSection price options", () => {
+  it("shows every option as a button", () => {
+    renderEntradas({});
 
     expect(document.querySelectorAll("p.line-through")).toHaveLength(0);
-    expect(
-      screen.getByRole("button", { name: /cineclub \+ rizoma \$5\.000/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toBeInTheDocument();
-    expect(screen.queryByText(/sube a/)).not.toBeInTheDocument();
+    for (const name of [
+      /^cineclub \$5\.000$/,
+      /^rizoma \$8\.000$/,
+      /^cineclub \+ rizoma \$10\.000$/,
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
     expect(screen.getByText(eventConfig.alias)).toBeInTheDocument();
   });
 
   it("never shows admin-only discount prices on the landing page", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 0,
-        currentPrice: 5000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: null,
-        changeAt: null,
-      },
-    });
+    renderEntradas({});
 
     for (const p of ADMIN_ONLY_PRICES) {
       const formatted = `$${p.toLocaleString("es-AR")}`;
@@ -78,76 +61,48 @@ describe("EntradasSection price tiers", () => {
     }
   });
 
-  it("shows a countdown to the next price when the change is scheduled", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 0,
-        currentPrice: 5000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: 8000,
-        changeAt: new Date("2026-10-25T03:00:00Z"),
-      },
-      countdown: { days: 5, hours: 3, minutes: 2, seconds: 1 },
-    });
+  it("asks for the ticket value until an option is chosen", () => {
+    renderEntradas({});
 
-    expect(screen.getByText(/sube a \$8\.000 en:/)).toBeInTheDocument();
-    expect(screen.getByText("05")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
-  });
-
-  it("strikes through the first tier when the last tier is active", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 1,
-        currentPrice: 8000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: null,
-        changeAt: null,
-      },
-    });
-
-    expect(screen.getByText(/cineclub \+ rizoma \$5\.000/)).toHaveClass(
-      "line-through",
-    );
     expect(
-      screen.getByRole("button", { name: /cineclub \+ rizoma \$8\.000/ }),
+      screen.getByText(/Enviá el valor de tu entrada a este alias/),
     ).toBeInTheDocument();
   });
 
-  it("counts down to the end of the preventa on the last tier", () => {
+  it("shows the chosen option's price in the payment instructions", () => {
+    renderEntradas({});
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /^rizoma \$8\.000$/ }),
+    );
+
+    expect(screen.getByText(/1\. Enviá/)).toHaveTextContent(
+      "1. Enviá $8.000 a este alias",
+    );
+  });
+
+  it("counts down to the end of the preventa", () => {
     renderEntradas({
-      priceInfo: {
-        currentTierIndex: 1,
-        currentPrice: 8000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: null,
-        changeAt: new Date("2026-11-01T00:00:00Z"),
-      },
       countdown: { days: 1, hours: 2, minutes: 3, seconds: 4 },
     });
 
     expect(screen.getByText("la preventa termina en:")).toBeInTheDocument();
-    expect(screen.queryByText(/sube a/)).not.toBeInTheDocument();
+    expect(screen.getByText("01")).toBeInTheDocument();
   });
 
   it("shows taquilla and hides payment instructions once the sale is closed", () => {
-    renderEntradas({
-      priceInfo: {
-        currentTierIndex: 1,
-        currentPrice: 8000,
-        currentLabel: "cineclub + rizoma",
-        nextPrice: null,
-        changeAt: new Date("2026-11-01T00:00:00Z"),
-      },
-      saleClosed: true,
-    });
+    renderEntradas({ saleClosed: true });
 
     expect(
       screen.getByRole("button", { name: /^taquilla$/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/cineclub \+ rizoma \$8\.000/)).toHaveClass(
-      "line-through",
-    );
+    for (const text of [
+      "cineclub $5.000",
+      "rizoma $8.000",
+      "cineclub + rizoma $10.000",
+    ]) {
+      expect(screen.getByText(text)).toHaveClass("line-through");
+    }
     expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();
   });
 });

@@ -385,11 +385,11 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     });
   });
 
-  it("rejects a price that is not one of the tiers", async () => {
+  it("rejects a price that is not one of the options", async () => {
     const res = await POST(
       makeRequest({
         buyerName: "Juan",
-        price: 10000,
+        price: 13000,
         ticketCount: 1,
         eventId: "event-1",
       }),

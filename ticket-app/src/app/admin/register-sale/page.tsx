@@ -3,7 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import Link from "next/link";
 import { useReducer, useState } from "react";
-import { getCurrentPrice, VALID_PRICES } from "@/lib/pricing";
+import { DEFAULT_PRICE, VALID_PRICES } from "@/lib/pricing";
 import { getSelectedEventId } from "@/lib/selected-event";
 import { copyTicketCard, type TicketCardData } from "@/lib/ticket-image";
 
@@ -41,7 +41,7 @@ type PageAction =
 function createInitialPageState(): PageState {
   return {
     buyerName: "",
-    price: getCurrentPrice(),
+    price: DEFAULT_PRICE,
     ticketCount: 1,
     distinctQrs: false,
     loading: false,
