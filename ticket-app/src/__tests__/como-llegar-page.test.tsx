@@ -15,7 +15,7 @@ describe("ComoLlegarPage", () => {
     render(<ComoLlegarPage />);
 
     expect(
-      screen.getByText(/La dirección de este rizoma=n-3 se comparte/),
+      screen.getByText(/La dirección de esta casatomada se comparte/),
     ).toBeInTheDocument();
   });
 

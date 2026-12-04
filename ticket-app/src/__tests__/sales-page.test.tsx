@@ -499,7 +499,7 @@ describe("SalesPage", () => {
       buyerName: "Juan Pérez",
       codeWord: "lombriz roja del monte",
       qrToken: "qr-token-001",
-      price: 5000,
+      price: 10000,
       ticketCount: 1,
       used: false,
       usedAt: null,
@@ -546,7 +546,7 @@ describe("SalesPage", () => {
     );
 
     const priceSelect = screen.getByLabelText("Precio");
-    expect(priceSelect).toHaveValue("5000");
+    expect(priceSelect).toHaveValue("10000");
     for (const p of ADMIN_ONLY_PRICES) {
       expect(
         screen.getByRole("option", { name: `$${p.toLocaleString("es-AR")}` }),

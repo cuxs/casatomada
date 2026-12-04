@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     description: "Conseguí tu entrada para el evento",
     images: [
       {
-        url: "/comprar-entradas/rizoma-n3.jpg",
+        url: "/comprar-entradas/navidad-2412.jpg",
         width: 800,
         height: 1000,
         alt: "Casa Tomada — Entradas",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Casa Tomada",
     description: "Conseguí tu entrada para el evento",
-    images: ["/comprar-entradas/rizoma-n3.jpg"],
+    images: ["/comprar-entradas/navidad-2412.jpg"],
   },
   manifest: "/manifest.json",
   icons: {

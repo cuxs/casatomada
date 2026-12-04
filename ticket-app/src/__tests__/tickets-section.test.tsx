@@ -42,11 +42,7 @@ describe("EntradasSection price options", () => {
     renderEntradas({});
 
     expect(document.querySelectorAll("p.line-through")).toHaveLength(0);
-    for (const name of [
-      /^cineclub \$5\.000$/,
-      /^rizoma \$8\.000$/,
-      /^cineclub \+ rizoma \$10\.000$/,
-    ]) {
+    for (const name of [/^entrada \$10\.000$/]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
     expect(screen.getByText(eventConfig.alias)).toBeInTheDocument();
@@ -73,11 +69,11 @@ describe("EntradasSection price options", () => {
     renderEntradas({});
 
     fireEvent.click(
-      screen.getByRole("button", { name: /^rizoma \$8\.000$/ }),
+      screen.getByRole("button", { name: /^entrada \$10\.000$/ }),
     );
 
     expect(screen.getByText(/1\. Enviá/)).toHaveTextContent(
-      "1. Enviá $8.000 a este alias",
+      "1. Enviá $10.000 a este alias",
     );
   });
 
@@ -96,11 +92,7 @@ describe("EntradasSection price options", () => {
     expect(
       screen.getByRole("button", { name: /^taquilla$/ }),
     ).toBeInTheDocument();
-    for (const text of [
-      "cineclub $5.000",
-      "rizoma $8.000",
-      "cineclub + rizoma $10.000",
-    ]) {
+    for (const text of ["entrada $10.000"]) {
       expect(screen.getByText(text)).toHaveClass("line-through");
     }
     expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();

@@ -288,7 +288,7 @@ describe("POST and GET /api/sales - Auth protection", () => {
 
     const req = new NextRequest("http://localhost:3000/api/sales", {
       method: "POST",
-      body: JSON.stringify({ buyerName: "Juan", price: 5000 }),
+      body: JSON.stringify({ buyerName: "Juan", price: 10000 }),
     });
     const res = await POST(req);
 
@@ -310,7 +310,7 @@ describe("POST and GET /api/sales - Auth protection", () => {
       method: "POST",
       body: JSON.stringify({
         buyerName: "Juan",
-        price: 5000,
+        price: 10000,
         eventId: "event-1",
       }),
     });
@@ -345,14 +345,14 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     process.env = originalEnv;
   });
 
-  it("accepts the first tier price of 5000", async () => {
+  it("accepts the public price of 10000", async () => {
     vi.mocked(prisma.sale.count).mockResolvedValueOnce(0);
     vi.mocked(prisma.sale.create).mockResolvedValueOnce({} as any);
 
     const res = await POST(
       makeRequest({
         buyerName: "Juan",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         eventId: "event-1",
       }),
@@ -360,12 +360,12 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
 
     expect(res.status).toBe(200);
     expect(prisma.sale.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ price: 5000 }),
+      data: expect.objectContaining({ price: 10000 }),
     });
   });
 
   it.each(
-    VALID_PRICES.filter((p) => p !== 5000),
+    VALID_PRICES.filter((p) => p !== 10000),
   )("accepts the %s price tier", async (price) => {
     vi.mocked(prisma.sale.count).mockResolvedValueOnce(0);
     vi.mocked(prisma.sale.create).mockResolvedValueOnce({} as any);
@@ -408,7 +408,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Juan",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         eventId: "event-1",
       }),
@@ -425,7 +425,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     expect(prisma.sale.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         buyerName: "Juan",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
       }),
     });
@@ -438,7 +438,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Ana",
-        price: 5000,
+        price: 10000,
         ticketCount: 4,
         eventId: "event-1",
       }),
@@ -461,7 +461,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Solo",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         distinctQrs: true,
         eventId: "event-1",
@@ -481,7 +481,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Grupo",
-        price: 5000,
+        price: 10000,
         ticketCount: 3,
         distinctQrs: true,
         eventId: "event-1",
@@ -500,7 +500,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     calls.forEach((call, index) => {
       expect((call[0] as any).data).toMatchObject({
         buyerName: `Grupo QR ${index + 1}`,
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
       });
     });
@@ -529,7 +529,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Grupo",
-        price: 5000,
+        price: 10000,
         ticketCount: 2,
         distinctQrs: true,
         eventId: "event-1",
@@ -558,7 +558,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Nadie",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         eventId: "event-1",
       }),
@@ -576,7 +576,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Primero del evento",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         eventId: "event-2",
       }),
@@ -606,7 +606,7 @@ describe("POST /api/sales - creating sales and distinct QRs", () => {
     const res = await POST(
       makeRequest({
         buyerName: "Reintento",
-        price: 5000,
+        price: 10000,
         ticketCount: 1,
         eventId: "event-2",
       }),

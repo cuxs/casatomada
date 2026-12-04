@@ -12,7 +12,7 @@ export default function ComoLlegarPage() {
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 pb-20">
         <p className="font-epilogue font-medium text-[clamp(20px,5vw,32px)] tracking-[-0.02em] text-white/80 text-center leading-[1.4] max-w-[520px]">
-          La dirección de este rizoma=n-3 se comparte una vez que se haya
+          La dirección de esta casatomada se comparte una vez que se haya
           enviado el comprobante, y el mismo día del evento :)
         </p>
 

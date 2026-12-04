@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [
         {
-          url: "/comprar-entradas/rizoma-n3.jpg",
+          url: "/comprar-entradas/navidad-2412.jpg",
           width: 800,
           height: 1000,
           alt: "Casa Tomada — Entradas",
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: "Casa Tomada",
       description,
-      images: ["/comprar-entradas/rizoma-n3.jpg"],
+      images: ["/comprar-entradas/navidad-2412.jpg"],
     },
   };
 }

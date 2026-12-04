@@ -10,14 +10,13 @@ export interface PriceOption {
 
 // Every option is on sale at the same time, until SALE_CUTOFF.
 export const PRICE_OPTIONS: PriceOption[] = [
-  { label: "cineclub", price: 5000 },
-  { label: "rizoma", price: 8000 },
-  { label: "cineclub + rizoma", price: 10000 },
+  { label: "entrada", price: 10000 },
 ];
 
-// Online sale closes when the doors open: 21:00 Buenos Aires, Oct 31.
-// From then on the landing only points to the taquilla.
-export const SALE_CUTOFF = new Date("2026-11-01T00:00:00Z");
+// Online sale closes when the doors open: 02:00 Buenos Aires, Dec 25
+// (the night of the 24/12). From then on the landing only points to the
+// taquilla.
+export const SALE_CUTOFF = new Date("2026-12-25T05:00:00Z");
 
 // Prices only available from the admin (special discounts, etc.). They
 // are accepted by the sales forms and API but never shown on the landing

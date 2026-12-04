@@ -11,8 +11,8 @@ const eventConfig = getEventConfig();
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // before the sale cutoff (Oct 31 21:00 Buenos Aires)
-  vi.setSystemTime(new Date("2026-10-19T12:00:00Z"));
+  // before the sale cutoff (Dec 25 02:00 Buenos Aires)
+  vi.setSystemTime(new Date("2026-12-04T12:00:00Z"));
 });
 
 afterEach(() => {
@@ -25,13 +25,13 @@ describe("HomePage", () => {
 
     expect(screen.getByText("manifiest@")).toBeInTheDocument();
     expect(screen.getByText("rizoma 001")).toBeInTheDocument();
-    expect(screen.getByText("rizoma=n-3")).toBeInTheDocument();
+    expect(screen.getByText("casatomada")).toBeInTheDocument();
   });
 
   it("shows entradas section when entradas button is clicked", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     await waitFor(() => {
       expect(screen.getByText(eventConfig.alias)).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("HomePage", () => {
   it("handles copy alias functionality", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     await waitFor(() => {
       expect(
@@ -91,7 +91,7 @@ describe("HomePage", () => {
   it("handles copy phone functionality", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     await waitFor(() => {
       expect(
@@ -124,7 +124,7 @@ describe("HomePage", () => {
   it("shows sold out state when soldOut is true", () => {
     render(<HomePageClient eventConfig={{ ...eventConfig, soldOut: true }} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     expect(screen.getByText("sold out")).toBeInTheDocument();
     expect(
@@ -135,13 +135,9 @@ describe("HomePage", () => {
   it("shows every price option when not sold out", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
-    for (const name of [
-      /^cineclub \$5\.000$/,
-      /^rizoma \$8\.000$/,
-      /^cineclub \+ rizoma \$10\.000$/,
-    ]) {
+    for (const name of [/^entrada \$10\.000$/]) {
       expect(await screen.findByRole("button", { name })).toBeInTheDocument();
     }
     expect(screen.getByText("la preventa termina en:")).toBeInTheDocument();
@@ -151,7 +147,7 @@ describe("HomePage", () => {
   it("shows payment instructions in entradas section", () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     expect(
       screen.getByText(/Enviá el comprobante a este número/),
@@ -164,27 +160,25 @@ describe("HomePage", () => {
 
 describe("HomePage after the sale cutoff", () => {
   beforeEach(() => {
-    vi.setSystemTime(new Date("2026-11-01T01:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-25T06:00:00Z"));
   });
 
   it("strikes through every option and shows the taquilla button", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     expect(
       await screen.findByRole("button", { name: /^taquilla$/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText("cineclub + rizoma $10.000")).toHaveClass(
-      "line-through",
-    );
+    expect(screen.getByText("entrada $10.000")).toHaveClass("line-through");
     expect(screen.queryByText(/la preventa termina/)).not.toBeInTheDocument();
   });
 
   it("redirects to cómo llegar when taquilla is clicked", async () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
     fireEvent.click(await screen.findByRole("button", { name: /^taquilla$/ }));
 
     expect(mockPush).toHaveBeenCalledWith("/como-llegar");
@@ -193,7 +187,7 @@ describe("HomePage after the sale cutoff", () => {
   it("hides the payment instructions screen", () => {
     render(<HomePageClient eventConfig={eventConfig} />);
 
-    fireEvent.click(screen.getByText("rizoma=n-3"));
+    fireEvent.click(screen.getByText("casatomada"));
 
     expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();
     expect(

@@ -7,17 +7,13 @@ import {
 } from "@/lib/pricing";
 
 describe("pricing", () => {
-  it("lists the three options", () => {
-    expect(PRICE_OPTIONS).toEqual([
-      { label: "cineclub", price: 5000 },
-      { label: "rizoma", price: 8000 },
-      { label: "cineclub + rizoma", price: 10000 },
-    ]);
+  it("lists the single option", () => {
+    expect(PRICE_OPTIONS).toEqual([{ label: "entrada", price: 10000 }]);
   });
 
   it("accepts free tickets plus every option price", () => {
-    expect(VALID_PRICES).toEqual([0, 6500, 5000, 8000, 10000]);
-    expect(DEFAULT_PRICE).toBe(5000);
+    expect(VALID_PRICES).toEqual([0, 6500, 10000]);
+    expect(DEFAULT_PRICE).toBe(10000);
   });
 
   it("keeps admin-only prices out of the public options", () => {
@@ -28,7 +24,7 @@ describe("pricing", () => {
     }
   });
 
-  it("closes the online sale at 21:00 Buenos Aires on Oct 31", () => {
-    expect(SALE_CUTOFF).toEqual(new Date("2026-11-01T00:00:00Z"));
+  it("closes the online sale at 02:00 Buenos Aires on Dec 25", () => {
+    expect(SALE_CUTOFF).toEqual(new Date("2026-12-25T05:00:00Z"));
   });
 });
