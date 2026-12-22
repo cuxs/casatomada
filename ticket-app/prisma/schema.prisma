@@ -13,6 +13,7 @@ model Event {
   date      DateTime
   active    Boolean  @default(false)
   ended     Boolean  @default(false)
+  soldOut   Boolean  @default(false)
   createdAt DateTime @default(now())
 
   sales     Sale[]

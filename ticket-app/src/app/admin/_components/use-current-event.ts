@@ -9,6 +9,7 @@ export interface EventItem {
   date: string;
   active: boolean;
   ended: boolean;
+  soldOut?: boolean;
 }
 
 // Shared by the sidebar switcher and the Panel's "end event" card: resolves

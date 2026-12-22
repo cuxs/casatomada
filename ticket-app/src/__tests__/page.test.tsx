@@ -130,6 +130,9 @@ describe("HomePage", () => {
     expect(
       screen.getByText("gracias, nos vemos en la pista we"),
     ).toBeInTheDocument();
+    expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();
+    expect(screen.queryByText(eventConfig.phone)).not.toBeInTheDocument();
+    expect(screen.getByText("¿cómo llegar al evento?")).toBeInTheDocument();
   });
 
   it("shows every price option when not sold out", async () => {

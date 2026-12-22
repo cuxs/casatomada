@@ -103,7 +103,7 @@ export default function EntradasSection({
       </div>
 
       {/* ── Screen 2: Payment instructions ── */}
-      {!saleClosed && (
+      {!saleClosed && !eventConfig.soldOut && (
         <div
           ref={paymentRef}
           className="relative flex flex-col justify-center min-h-screen pt-16 px-7 pb-10"

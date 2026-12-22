@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
-import { getEventConfig } from "@/config";
+import { type EventConfig, getEventConfig } from "@/config";
+import { isLandingSoldOut } from "@/lib/events";
 import { PRICE_OPTIONS, SALE_CUTOFF } from "@/lib/pricing";
 import HomePageClient from "./home-page-client";
 
-function getPricesDescription(): string {
+// The sold out flag is toggled from the admin panel, so it has to be read on
+// every request instead of being baked in at build time.
+export const dynamic = "force-dynamic";
+
+async function loadEventConfig(): Promise<EventConfig> {
+  const config = getEventConfig();
+  return { ...config, soldOut: config.soldOut || (await isLandingSoldOut()) };
+}
+
+function getDescription(soldOut: boolean): string {
+  if (soldOut) return "Sold out";
   if (new Date() < SALE_CUTOFF) {
     const prices = PRICE_OPTIONS.map(
       (o) => `${o.label} $${o.price.toLocaleString("es-AR")}`,
@@ -14,7 +25,8 @@ function getPricesDescription(): string {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const description = getPricesDescription();
+  const { soldOut } = await loadEventConfig();
+  const description = getDescription(soldOut);
   return {
     title: "Casa Tomada — Entradas",
     description,
@@ -39,6 +51,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function HomePage() {
-  return <HomePageClient eventConfig={getEventConfig()} />;
+export default async function HomePage() {
+  return <HomePageClient eventConfig={await loadEventConfig()} />;
 }
