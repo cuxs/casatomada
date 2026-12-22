@@ -84,7 +84,7 @@ export default function EntradasSection({
             alt="evento"
             width={760}
             height={950}
-            className="w-[min(86vw,380px)] block shadow-[0_40px_100px_35px_rgba(0,0,0,0.95)]"
+            className={`${eventConfig.soldOut ? "w-[min(70vw,280px)]" : "w-[min(86vw,380px)]"} block shadow-[0_40px_100px_35px_rgba(0,0,0,0.95)]`}
           />
         </button>
 
@@ -373,15 +373,12 @@ function PriceDisplay({
 
 function SoldOutDisplay() {
   return (
-    <div className="text-center py-5">
-      <p className="font-epilogue font-medium text-[clamp(16px,4vw,24px)] text-white/60 m-0 mb-5 tracking-[-0.05em]">
-        fantasiaaaaaaaaaaaaaaah
-      </p>
-      <p className="font-epilogue font-black text-[clamp(80px,22vw,160px)] tracking-[-0.05em] text-[#e62120] leading-[0.9] m-0 mb-6">
+    <div className="bg-[rgba(8,8,8,0.88)] border-2 border-white/[0.28] rounded-[18px] px-6 py-4 text-center backdrop-blur-sm">
+      <p className="font-epilogue font-bold text-[clamp(22px,6vw,32px)] tracking-[-0.05em] text-white leading-none m-0">
         sold out
       </p>
-      <p className="font-epilogue font-medium text-[clamp(20px,5vw,60px)] tracking-[-0.05em] text-white/70 m-0">
-        gracias, nos vemos en la pista we
+      <p className="font-epilogue font-medium text-sm tracking-[-0.02em] text-white/60 leading-snug m-0 mt-2">
+        gracias, nos vemos en la pista
       </p>
     </div>
   );

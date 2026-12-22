@@ -128,7 +128,7 @@ describe("HomePage", () => {
 
     expect(screen.getByText("sold out")).toBeInTheDocument();
     expect(
-      screen.getByText("gracias, nos vemos en la pista we"),
+      screen.getByText("gracias, nos vemos en la pista"),
     ).toBeInTheDocument();
     expect(screen.queryByText(eventConfig.alias)).not.toBeInTheDocument();
     expect(screen.queryByText(eventConfig.phone)).not.toBeInTheDocument();
